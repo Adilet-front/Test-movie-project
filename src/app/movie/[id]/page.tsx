@@ -1,0 +1,150 @@
+"use client";
+
+import { useMovieDetailsQuery } from "@/entities/movies/api/moviesApi";
+import { useRouter } from "next/navigation";
+import { use } from "react";
+import styles from "./MovieDetailsPage.module.scss";
+
+export default function MovieDetailsPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+  const router = useRouter();
+  const { data: movie, isLoading, error } = useMovieDetailsQuery(id);
+
+  if (isLoading) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.loading}>Загрузка информации о фильме...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.error}>
+          Произошла ошибка при загрузке фильма. Попробуйте позже.
+        </div>
+        <button onClick={() => router.back()} className={styles.backButton}>
+          Назад
+        </button>
+      </div>
+    );
+  }
+
+  if (!movie) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.error}>Фильм не найден</div>
+        <button onClick={() => router.back()} className={styles.backButton}>
+          Назад
+        </button>
+      </div>
+    );
+  }
+
+  const backdropUrl = movie.backdrop_path
+    ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`
+    : null;
+  const posterUrl = movie.poster_path
+    ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+    : null;
+
+  const formatRuntime = (minutes: number) => {
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return `${hours}ч ${mins}м`;
+  };
+
+  const topCast = movie.credits?.cast.slice(0, 10) || [];
+
+  return (
+    <div className={styles.container}>
+      {backdropUrl && (
+        <div className={styles.backdrop}>
+          <img src={backdropUrl} alt={movie.title} />
+          <div className={styles.backdropOverlay} />
+        </div>
+      )}
+
+      <div className={styles.content}>
+        <button onClick={() => router.back()} className={styles.backButton}>
+          ← Назад к списку
+        </button>
+
+        <div className={styles.movieInfo}>
+          {posterUrl && (
+            <div className={styles.poster}>
+              <img src={posterUrl} alt={movie.title} />
+            </div>
+          )}
+
+          <div className={styles.details}>
+            <h1 className={styles.title}>{movie.title}</h1>
+
+            <div className={styles.meta}>
+              <span className={styles.releaseDate}>
+                {new Date(movie.release_date).getFullYear()}
+              </span>
+              {movie.runtime > 0 && (
+                <span className={styles.runtime}>
+                  {formatRuntime(movie.runtime)}
+                </span>
+              )}
+              <div className={styles.rating}>
+                ⭐ {movie.vote_average.toFixed(1)}
+              </div>
+            </div>
+
+            {movie.genres && movie.genres.length > 0 && (
+              <div className={styles.genres}>
+                {movie.genres.map((genre) => (
+                  <span key={genre.id} className={styles.genre}>
+                    {genre.name}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div className={styles.overview}>
+              <h2>Описание</h2>
+              <p>{movie.overview || "Описание отсутствует"}</p>
+            </div>
+
+            {topCast.length > 0 && (
+              <div className={styles.cast}>
+                <h2>В главных ролях</h2>
+                <div className={styles.castList}>
+                  {topCast.map((actor) => (
+                    <div key={actor.id} className={styles.castItem}>
+                      {actor.profile_path ? (
+                        <img
+                          src={`https://image.tmdb.org/t/p/w185${actor.profile_path}`}
+                          alt={actor.name}
+                          className={styles.castPhoto}
+                        />
+                      ) : (
+                        <div className={styles.castPhotoPlaceholder}>
+                          {actor.name.charAt(0)}
+                        </div>
+                      )}
+                      <div className={styles.castInfo}>
+                        <div className={styles.castName}>{actor.name}</div>
+                        <div className={styles.castCharacter}>
+                          {actor.character}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
