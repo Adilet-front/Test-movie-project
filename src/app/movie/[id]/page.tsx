@@ -1,3 +1,19 @@
+/**
+ * Страница детальной информации о фильме
+ * 
+ * Динамический маршрут Next.js: /movie/[id]
+ * 
+ * Отображает полную информацию о фильме:
+ * - Большой постер и фоновое изображение (backdrop)
+ * - Название, год, рейтинг, длительность
+ * - Жанры
+ * - Полное описание
+ * - Список актеров с фотографиями
+ * 
+ * В Next.js 16 params является Promise, поэтому используем React.use()
+ * для разворачивания Promise и получения id фильма.
+ */
+
 "use client";
 
 import { useMovieDetailsQuery } from "@/entities/movies/api/moviesApi";
@@ -8,10 +24,13 @@ import styles from "./MovieDetailsPage.module.scss";
 export default function MovieDetailsPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string }>; // В Next.js 16 params - это Promise
 }) {
+  // Разворачиваем Promise с помощью React.use() для получения id фильма
   const { id } = use(params);
-  const router = useRouter();
+  const router = useRouter(); // Для навигации (кнопка "Назад")
+  
+  // Загружаем детальную информацию о фильме по ID
   const { data: movie, isLoading, error } = useMovieDetailsQuery(id);
 
   if (isLoading) {
@@ -46,6 +65,8 @@ export default function MovieDetailsPage({
     );
   }
 
+  // Формируем полные URL для изображений
+  // w1280 - это ширина backdrop изображения (фонового), w500 - постер
   const backdropUrl = movie.backdrop_path
     ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`
     : null;
@@ -53,12 +74,17 @@ export default function MovieDetailsPage({
     ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
     : null;
 
+  /**
+   * Форматируем длительность фильма из минут в читаемый формат
+   * Пример: 125 минут → "2ч 5м"
+   */
   const formatRuntime = (minutes: number) => {
     const hours = Math.floor(minutes / 60);
     const mins = minutes % 60;
     return `${hours}ч ${mins}м`;
   };
 
+  // Получаем топ-10 актеров из списка всех актеров фильма
   const topCast = movie.credits?.cast.slice(0, 10) || [];
 
   return (
