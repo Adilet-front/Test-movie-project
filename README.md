@@ -1,36 +1,172 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Movies Site - Приложение для просмотра фильмов
 
-## Getting Started
+Приложение для отображения списка популярных фильмов и детальной информации о фильмах с использованием TMDB API.
 
-First, run the development server:
+## 🚀 Технологический стек
+
+- **Next.js 16** - React фреймворк для продакшена
+- **React 19** - UI библиотека
+- **TypeScript** - типизация
+- **Axios** - HTTP клиент
+- **Zustand** - управление глобальным состоянием
+- **React Query (TanStack Query)** - управление серверным состоянием и кеширование
+- **SCSS** - стилизация с модулями
+- **Feature Sliced Design** - архитектурная методология
+
+## 📋 Требования
+
+- Node.js 18+ 
+- npm или yarn
+- API ключ от [The Movie Database (TMDB)](https://www.themoviedb.org/documentation/api)
+
+## 🔧 Установка и запуск
+
+### 1. Клонирование репозитория
+
+```bash
+git clone <repository-url>
+cd movies-site-api
+```
+
+### 2. Установка зависимостей
+
+```bash
+npm install
+# или
+yarn install
+```
+
+### 3. Настройка переменных окружения
+
+Создайте файл `.env.local` в корне проекта:
+
+```env
+NEXT_PUBLIC_TMDB_API_KEY=your_api_key_here
+```
+
+**Как получить API ключ:**
+1. Зарегистрируйтесь на [themoviedb.org](https://www.themoviedb.org/)
+2. Перейдите в настройки аккаунта → API
+3. Запросите API ключ (обычно выдается сразу для разработки)
+4. Скопируйте ключ в `.env.local`
+
+### 4. Запуск development сервера
 
 ```bash
 npm run dev
-# or
+# или
 yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Приложение будет доступно по адресу [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 5. Сборка для продакшена
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+# или
+yarn build
+yarn start
+```
 
-## Learn More
+## 📁 Структура проекта (Feature Sliced Design)
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+├── app/                    # Слой приложения (Next.js App Router)
+│   ├── layout.tsx         # Корневой layout
+│   ├── page.tsx           # Главная страница
+│   ├── movie/[id]/        # Страница деталей фильма
+│   ├── providers/         # Провайдеры (React Query)
+│   └── styles/            # Глобальные стили
+├── entities/              # Бизнес-сущности
+│   ├── movies/            # Сущность фильмов
+│   │   ├── api/          # API для работы с фильмами
+│   │   └── ui/           # UI компоненты фильмов
+│   └── user/             # Сущность пользователя
+│       └── model/        # Модель пользователя (Zustand store)
+├── features/             # Фичи приложения
+│   ├── movie-list/       # Список фильмов
+│   └── theme-toggle/     # Переключение темы
+├── shared/               # Переиспользуемый код
+│   ├── api/             # Axios instance
+│   ├── config/          # Конфигурация
+│   ├── lib/             # Утилиты (hooks, helpers)
+│   └── ui/              # Общие UI компоненты
+└── widgets/             # Составные компоненты (пока не используется)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## ✨ Функциональность
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Главная страница
+- ✅ Отображение списка популярных фильмов
+- ✅ Бесконечная прокрутка (infinite scroll)
+- ✅ Поиск фильмов с debounce (500ms)
+- ✅ Карточки фильмов с постером, названием, рейтингом и описанием
+- ✅ Адаптивный дизайн
 
-## Deploy on Vercel
+### Страница деталей фильма
+- ✅ Полная информация о фильме
+- ✅ Большой постер и backdrop изображение
+- ✅ Жанры, рейтинг, длительность
+- ✅ Описание фильма
+- ✅ Список актеров с фотографиями
+- ✅ Кнопка "Назад" для возврата к списку
+- ✅ Обработка состояний загрузки и ошибок
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Дополнительно
+- ✅ Переключение темы (темная/светлая) через Zustand
+- ✅ Кеширование данных через React Query
+- ✅ Обработка ошибок на всех уровнях
+- ✅ Адаптивный дизайн для мобильных устройств
+- ✅ Оптимизация изображений
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🎨 Стилизация
+
+Проект использует SCSS модули для изоляции стилей. Все компоненты имеют собственные модули стилей.
+
+## 🔍 Особенности реализации
+
+### React Query
+- Использование `useInfiniteQuery` для пагинации
+- Автоматическое кеширование запросов
+- Оптимистичные обновления
+
+### Zustand
+- Глобальное состояние для настроек темы
+- Минимальные перерисовки компонентов
+
+### Axios
+- Настроенный instance с базовым URL
+- Интерсепторы для автоматического добавления API ключа
+- Централизованная обработка ошибок
+
+## 📝 Скрипты
+
+- `npm run dev` - запуск development сервера
+- `npm run build` - сборка для продакшена
+- `npm start` - запуск production сервера
+- `npm run lint` - проверка кода линтером
+
+## 🐛 Решение проблем
+
+### Ошибка "API key not found"
+Убедитесь, что:
+1. Файл `.env.local` создан в корне проекта
+2. Переменная `NEXT_PUBLIC_TMDB_API_KEY` указана правильно
+3. Перезапустили dev сервер после добавления переменной
+
+### Изображения не загружаются
+TMDB требует указания полного URL с протоколом. Убедитесь, что в коде используются полные URL вида `https://image.tmdb.org/...`
+
+### Ошибки типизации TypeScript
+Запустите `npm run build` для проверки всех ошибок типизации.
+
+## 📄 Лицензия
+
+Проект создан в рамках тестового задания.
+
+## 👤 Автор
+
+Создано с использованием Next.js и TMDB API.
