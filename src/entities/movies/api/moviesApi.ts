@@ -11,6 +11,7 @@
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { apiInstance } from "@/shared/api/instance";
+import type { SortOption } from "@/features/movie-filters/model/filtersStore";
 
 /**
  * Типы данных, которые мы получаем от TMDB API
@@ -65,6 +66,14 @@ interface ApiPageResponse {
   total_results: number;
 }
 
+export interface DiscoverMoviesParams {
+  genreIds?: number[];
+  yearFrom?: string;
+  yearTo?: string;
+  minRating?: number;
+  sortBy?: SortOption;
+}
+
 /**
  * Функции для выполнения запросов к API
  * Эти функции используются внутри хуков React Query
@@ -91,6 +100,12 @@ const fetchMovieDetails = async (movieId: string): Promise<MovieDetails> => {
   return response.data;
 };
 
+// Получение похожих фильмов по ID фильма
+const fetchSimilarMovies = async (movieId: string): Promise<ApiPageResponse> => {
+  const response = await apiInstance.get(`/movie/${movieId}/similar`);
+  return response.data;
+};
+
 // Поиск фильмов по названию с поддержкой пагинации
 const searchMovies = async ({
   pageParam = 1,
@@ -103,6 +118,33 @@ const searchMovies = async ({
     params: {
       query,
       page: pageParam,
+    },
+  });
+  return response.data;
+};
+
+const fetchMovieGenres = async (): Promise<{ genres: Genre[] }> => {
+  const response = await apiInstance.get("/genre/movie/list");
+  return response.data;
+};
+
+const discoverMovies = async ({
+  pageParam = 1,
+  params,
+}: {
+  pageParam?: number;
+  params: DiscoverMoviesParams;
+}): Promise<ApiPageResponse> => {
+  const response = await apiInstance.get("/discover/movie", {
+    params: {
+      page: pageParam,
+      include_adult: false,
+      include_video: false,
+      with_genres: params.genreIds?.length ? params.genreIds.join(",") : undefined,
+      "primary_release_date.gte": params.yearFrom ? `${params.yearFrom}-01-01` : undefined,
+      "primary_release_date.lte": params.yearTo ? `${params.yearTo}-12-31` : undefined,
+      "vote_average.gte": params.minRating && params.minRating > 0 ? params.minRating : undefined,
+      sort_by: params.sortBy || "popularity.desc",
     },
   });
   return response.data;
@@ -153,6 +195,20 @@ export const useMovieDetailsQuery = (movieId: string) => {
 };
 
 /**
+ * Хук для получения похожих фильмов
+ *
+ * @param {string} movieId - ID фильма
+ * @returns {Object} Объект с похожими фильмами и состоянием загрузки
+ */
+export const useSimilarMoviesQuery = (movieId: string) => {
+  return useQuery({
+    queryKey: ["similarMovies", movieId],
+    queryFn: () => fetchSimilarMovies(movieId),
+    enabled: !!movieId,
+  });
+};
+
+/**
  * Хук для поиска фильмов по названию с бесконечной прокруткой
  * 
  * @param {string} query - Поисковый запрос (название фильма)
@@ -166,6 +222,28 @@ export const useSearchMoviesInfiniteQuery = (query: string) => {
     queryFn: ({ pageParam = 1 }) => searchMovies({ pageParam, query }),
     initialPageParam: 1,
     enabled: query.length > 0, // Поиск запускается только при наличии текста в поисковой строке
+    getNextPageParam: (lastPage) => {
+      if (lastPage.page < lastPage.total_pages) {
+        return lastPage.page + 1;
+      }
+      return undefined;
+    },
+  });
+};
+
+export const useMovieGenresQuery = () => {
+  return useQuery({
+    queryKey: ["movieGenres"],
+    queryFn: fetchMovieGenres,
+    staleTime: 1000 * 60 * 60, // 1 час
+  });
+};
+
+export const useDiscoverMoviesInfiniteQuery = (params: DiscoverMoviesParams) => {
+  return useInfiniteQuery({
+    queryKey: ["discoverMovies", params],
+    queryFn: ({ pageParam = 1 }) => discoverMovies({ pageParam, params }),
+    initialPageParam: 1,
     getNextPageParam: (lastPage) => {
       if (lastPage.page < lastPage.total_pages) {
         return lastPage.page + 1;

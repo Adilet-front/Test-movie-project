@@ -13,11 +13,13 @@
 "use client";
 
 import {
-  usePopularMoviesInfiniteQuery,
+  useDiscoverMoviesInfiniteQuery,
   useSearchMoviesInfiniteQuery,
   Movie,
 } from "@/entities/movies/api/moviesApi";
 import { MovieCard } from "@/entities/movies/ui/MovieCard";
+import { FilterPanel } from "@/features/movie-filters/ui/FilterPanel";
+import { useMoviesFilterStore } from "@/features/movie-filters/model/filtersStore";
 import { useDebounce } from "@/shared/lib/useDebounce";
 import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./PopularMoviesList.module.scss";
@@ -30,15 +32,23 @@ export const PopularMoviesList = () => {
   // Это нужно, чтобы не отправлять запросы на каждое нажатие клавиши
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
 
-  // Загружаем популярные фильмы (всегда активен, даже если идет поиск)
+  const { genreIds, yearFrom, yearTo, minRating, sortBy } = useMoviesFilterStore();
+
+  // Загружаем фильмы через discover с параметрами фильтрации/сортировки (TMDB)
   const {
-    data: popularData,
-    error: popularError,
-    isLoading: isLoadingPopular,
-    fetchNextPage: fetchNextPopularPage,
-    hasNextPage: hasNextPopularPage,
-    isFetchingNextPage: isFetchingNextPopularPage,
-  } = usePopularMoviesInfiniteQuery();
+    data: discoverData,
+    error: discoverError,
+    isLoading: isLoadingDiscover,
+    fetchNextPage: fetchNextDiscoverPage,
+    hasNextPage: hasNextDiscoverPage,
+    isFetchingNextPage: isFetchingNextDiscoverPage,
+  } = useDiscoverMoviesInfiniteQuery({
+    genreIds,
+    yearFrom,
+    yearTo,
+    minRating,
+    sortBy,
+  });
 
   // Загружаем результаты поиска (активен только при наличии текста в поисковой строке)
   const {
@@ -56,14 +66,14 @@ export const PopularMoviesList = () => {
    * - Если поисковый запрос пустой - показываем популярные фильмы
    */
   const isSearchMode = debouncedSearchQuery.length > 0;
-  const data = isSearchMode ? searchData : popularData;
-  const error = isSearchMode ? searchError : popularError;
-  const isLoading = isSearchMode ? isLoadingSearch : isLoadingPopular;
-  const fetchNextPage = isSearchMode ? fetchNextSearchPage : fetchNextPopularPage;
-  const hasNextPage = isSearchMode ? hasNextSearchPage : hasNextPopularPage;
+  const data = isSearchMode ? searchData : discoverData;
+  const error = isSearchMode ? searchError : discoverError;
+  const isLoading = isSearchMode ? isLoadingSearch : isLoadingDiscover;
+  const fetchNextPage = isSearchMode ? fetchNextSearchPage : fetchNextDiscoverPage;
+  const hasNextPage = isSearchMode ? hasNextSearchPage : hasNextDiscoverPage;
   const isFetchingNextPage = isSearchMode
     ? isFetchingNextSearchPage
-    : isFetchingNextPopularPage;
+    : isFetchingNextDiscoverPage;
 
   // Ref для элемента-триггера, который определяет, когда нужно загрузить следующую страницу
   const intersectionObserverRef = useRef<HTMLDivElement>(null);
@@ -108,7 +118,7 @@ export const PopularMoviesList = () => {
    * Map используется для удаления дубликатов по ID (на случай, если один и тот же фильм
    * попал в разные страницы при переключении между популярными и поиском).
    */
-  const allMovies = useMemo(() => {
+  const rawMovies = useMemo(() => {
     const movies = data?.pages.flatMap((page) => page.results) || [];
     const uniqueMoviesMap = new Map<number, Movie>();
     
@@ -122,6 +132,51 @@ export const PopularMoviesList = () => {
     
     return Array.from(uniqueMoviesMap.values());
   }, [data]);
+
+  const allMovies = useMemo(() => {
+    let result = [...rawMovies];
+
+    // В режиме поиска применяем фильтры на клиенте (у /search/movie меньше возможностей)
+    if (isSearchMode) {
+      if (yearFrom) {
+        result = result.filter((movie) => (movie.release_date || "").slice(0, 4) >= yearFrom);
+      }
+      if (yearTo) {
+        result = result.filter((movie) => (movie.release_date || "").slice(0, 4) <= yearTo);
+      }
+      if (genreIds.length > 0) {
+        result = result.filter((movie) =>
+          (movie.genre_ids || []).some((id) => genreIds.includes(id))
+        );
+      }
+    }
+
+    if (minRating > 0) {
+      result = result.filter((movie) => movie.vote_average >= minRating);
+    }
+
+    // Сортировку в режиме "популярные" делает API (discover), в режиме поиска — клиент
+    if (isSearchMode) {
+      result.sort((a, b) => {
+        switch (sortBy) {
+          case "vote_average.desc":
+            return b.vote_average - a.vote_average;
+          case "vote_average.asc":
+            return a.vote_average - b.vote_average;
+          case "primary_release_date.desc":
+            return (b.release_date || "").localeCompare(a.release_date || "");
+          case "primary_release_date.asc":
+            return (a.release_date || "").localeCompare(b.release_date || "");
+          case "popularity.asc":
+          case "popularity.desc":
+          default:
+            return 0;
+        }
+      });
+    }
+
+    return result;
+  }, [rawMovies, isSearchMode, genreIds, yearFrom, yearTo, minRating, sortBy]);
 
   return (
     <div className={styles.container}>
@@ -138,6 +193,7 @@ export const PopularMoviesList = () => {
             className={styles.searchInput}
           />
         </div>
+        <FilterPanel />
       </div>
 
       {isLoading && (

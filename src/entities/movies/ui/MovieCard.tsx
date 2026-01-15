@@ -15,17 +15,19 @@
 
 import { Movie } from "../api/moviesApi";
 import Link from "next/link";
+import { FavoriteButton } from "@/features/add-to-favorites/ui/FavoriteButton";
 import styles from "./MovieCard.module.scss";
 
 interface MovieCardProps {
   movie: Movie; // Данные о фильме для отображения
+  className?: string;
 }
 
 // Базовый URL для получения изображений от TMDB API
 // w500 означает ширину 500px (TMDB предоставляет разные размеры)
 const POSTER_BASE_URL = "https://image.tmdb.org/t/p/w500";
 
-export const MovieCard = ({ movie }: MovieCardProps) => {
+export const MovieCard = ({ movie, className }: MovieCardProps) => {
   // Формируем полный URL постера, если он есть
   // TMDB возвращает только путь вида "/abc123.jpg", нужно добавить базовый URL
   const posterUrl = movie.poster_path
@@ -42,8 +44,10 @@ export const MovieCard = ({ movie }: MovieCardProps) => {
     return date.getFullYear();
   };
 
+  const cardClassName = className ? `${styles.card} ${className}` : styles.card;
+
   return (
-    <Link href={`/movie/${movie.id}`} className={styles.card}>
+    <Link href={`/movie/${movie.id}`} className={cardClassName}>
       <div className={styles.posterWrapper}>
         {posterUrl ? (
           <img src={posterUrl} alt={movie.title} className={styles.poster} />
@@ -58,6 +62,7 @@ export const MovieCard = ({ movie }: MovieCardProps) => {
         <h3 className={styles.title}>{movie.title}</h3>
         <div className={styles.meta}>
           <span className={styles.releaseDate}>{formatDate(movie.release_date)}</span>
+          <FavoriteButton movie={movie} showLabel={false} />
         </div>
         {movie.overview && (
           <p className={styles.overview}>{movie.overview}</p>

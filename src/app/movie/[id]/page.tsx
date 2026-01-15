@@ -17,7 +17,13 @@
 "use client";
 
 import { useMovieDetailsQuery } from "@/entities/movies/api/moviesApi";
+import { FavoriteButton } from "@/features/add-to-favorites/ui/FavoriteButton";
+import { SimilarMoviesSection } from "@/features/similar-movies/ui/SimilarMoviesSection";
+import { MovieTrailersButton } from "@/features/movie-trailers/ui/MovieTrailersButton";
+import { ShareMovieButton } from "@/features/share-movie/ui/ShareMovieButton";
+import { DonateSiteWidget } from "@/features/donate-site/ui/DonateSiteWidget";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { use } from "react";
 import styles from "./MovieDetailsPage.module.scss";
 
@@ -109,7 +115,10 @@ export default function MovieDetailsPage({
           )}
 
           <div className={styles.details}>
+            <div className={styles.titleRow}>
             <h1 className={styles.title}>{movie.title}</h1>
+              <FavoriteButton movie={movie} />
+            </div>
 
             <div className={styles.meta}>
               <span className={styles.releaseDate}>
@@ -140,12 +149,23 @@ export default function MovieDetailsPage({
               <p>{movie.overview || "Описание отсутствует"}</p>
             </div>
 
+            <div className={styles.actionsRow}>
+              <MovieTrailersButton movieId={id} movieTitle={movie.title} />
+              <ShareMovieButton movieId={id} movieTitle={movie.title} />
+            </div>
+
+            <DonateSiteWidget movieId={String(movie.id)} />
+
             {topCast.length > 0 && (
               <div className={styles.cast}>
                 <h2>В главных ролях</h2>
                 <div className={styles.castList}>
                   {topCast.map((actor) => (
-                    <div key={actor.id} className={styles.castItem}>
+                    <Link
+                      key={actor.id}
+                      href={`/person/${actor.id}`}
+                      className={styles.castItem}
+                    >
                       {actor.profile_path ? (
                         <img
                           src={`https://image.tmdb.org/t/p/w185${actor.profile_path}`}
@@ -163,11 +183,13 @@ export default function MovieDetailsPage({
                           {actor.character}
                         </div>
                       </div>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               </div>
             )}
+
+            <SimilarMoviesSection movieId={id} />
           </div>
         </div>
       </div>

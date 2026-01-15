@@ -12,7 +12,7 @@ import { ThemeToggle } from "@/features/theme-toggle/ui/ThemeToggle";
 export default function Home() {
   return (
     <main>
-      {/* Кнопка для переключения темы приложения */}
+      {/* Кнопка и ссылка \"Избранное\" закреплены в правом верхнем углу */}
       <ThemeToggle />
       {/* Основной компонент со списком фильмов */}
       <PopularMoviesList />

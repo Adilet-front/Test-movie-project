@@ -1,0 +1,83 @@
+.container {
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  transition: background-color 0.3s ease;
+}
+
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(1rem, 2vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2rem, 4vw, 3rem);
+}
+
+.backButton {
+  align-self: flex-start;
+  background: var(--hover-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.backButton:hover {
+  opacity: 0.8;
+  transform: translateX(-5px);
+}
+
+.backButton:active {
+  transform: translateX(-3px);
+}
+
+.sectionTitle {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  color: var(--text-primary);
+}
+
+.filmographySection {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.loading,
+.error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  font-size: 1.5rem;
+  padding: 2rem;
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.error {
+  color: #ff6b6b;
+}
+
+.loadingInline,
+.errorInline,
+.empty {
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+.errorInline {
+  color: #ff6b6b;
+}
+
+@media (max-width: 768px) {
+  .content {
+    gap: 2rem;
+  }
+
+  .backButton {
+    width: 100%;
+  }
+}

@@ -1,0 +1,144 @@
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  justify-content: center;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 120px;
+}
+
+.label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.input,
+.select {
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--hover-bg);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.genres {
+  max-width: 520px;
+  min-width: 200px;
+}
+/* Родитель (кнопка) */
+.genresDetails {
+  position: relative;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  background: var(--hover-bg);
+  color: var(--text-primary);
+  width: 100%;
+}
+
+.genresSummary {
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  display: block;
+  &::-webkit-details-marker { display: none; }
+}
+
+/* ГЛАВНЫЙ контейнер выпадашки */
+.dropdownContent {
+  position: absolute;
+  top: calc(100% + 8px); 
+  left: 0;
+  z-index: 1000;
+  
+  /* Использование переменной фона вместо жесткого цвета #1a1a1a */
+background-color: var(--bg-primary);
+  /* Если var(--hover-bg) слишком прозрачный, лучше использовать основной фон темы */
+  
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 1.2rem;
+  width: 450px; 
+  
+  /* Адаптивная тень: более выраженная в светлой теме */
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15); 
+}
+
+/* Список жанров */
+.genresList {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); 
+  gap: 0.75rem;
+  max-height: 300px;
+  overflow-y: auto;
+  margin-bottom: 1rem;
+}
+
+/* Элемент жанра */
+.genreItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  /* Используем переменную текста, чтобы он стал темным в белой теме */
+  color: var(--text-primary); 
+  cursor: pointer;
+  
+  &:hover { 
+    opacity: 0.8; 
+  }
+}
+
+/* Подсказка внизу */
+.hint {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  padding-top: 0.8rem;
+  /* Прозрачная линия, которая подстроится под цвет текста темы */
+  border-top: 1px solid var(--border-color); 
+  opacity: 0.7;
+}
+
+.genreItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  &:hover { color: var(--text-primary); }
+}
+
+.genreCheckbox {
+  accent-color: rgba(239, 68, 68, 0.9);
+}
+
+.resetButton {
+  align-self: flex-end;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    background: var(--hover-bg);
+    color: var(--text-primary);
+  }
+}
+
