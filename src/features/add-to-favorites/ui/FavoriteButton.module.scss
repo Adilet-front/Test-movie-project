@@ -1,0 +1,43 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+  backdrop-filter: blur(8px);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.icon {
+  font-size: 0.9rem;
+}
+
+.active {
+  background: rgba(239, 68, 68, 0.9);
+  border-color: rgba(248, 113, 113, 0.9);
+  color: #ffffff;
+
+  &:hover {
+    background: rgba(248, 113, 113, 1);
+  }
+}
+
+.label {
+  white-space: nowrap;
+}
+
+

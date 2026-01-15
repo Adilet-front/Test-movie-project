@@ -1,0 +1,39 @@
+.section {
+  margin-top: 3rem;
+}
+
+.title {
+  font-size: 1.5rem;
+  margin-bottom: 1.25rem;
+  color: var(--text-primary);
+}
+
+.list {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scroll-snap-type: x proximity;
+
+  & > * {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+}
+
+.card {
+  width: clamp(180px, 22vw, 260px);
+}
+
+.loading,
+.empty {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  padding: 0.5rem 0;
+}
+
+@media (max-width: 768px) {
+  .list {
+    gap: 1rem;
+  }
+}
